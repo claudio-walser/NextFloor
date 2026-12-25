@@ -215,6 +215,20 @@ export function pinShiftField(host: EditorHost, value: PinOffset | null | undefi
 export const actions = (...buttons: (TemplateResult | typeof nothing)[]): TemplateResult => html`<div class="nf-actions">${buttons}</div>`;
 
 /** A help line under a form. */
+/** A button that opens a file chooser and hands the chosen file on; the input is emptied so the same file can be chosen again. */
+export const filePicker = (label: string, onFile: (file: File | undefined) => void, accept = "application/json,.json") => html`<label class="nf-btn nf-upload"
+  >${label}<input
+    type="file"
+    accept=${accept}
+    @change=${(e: Event) => {
+      const input = e.target as HTMLInputElement;
+      const file = input.files?.[0];
+      input.value = "";
+      onFile(file);
+    }}
+  />
+</label>`;
+
 export const hint = (text: string, extraClass = ""): TemplateResult => html`<p class="nf-sub ${extraClass}">${text}</p>`;
 
 /** A lamp's own light colour as a colour temperature, 2000-6500 K; empty = automatic (the colour the light reports). */

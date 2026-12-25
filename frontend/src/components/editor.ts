@@ -6,6 +6,7 @@ import { defaultHeight, entityName, kindOf, roomEntities } from "../devices.ts";
 import { alignRooms } from "../geometry/align.ts";
 import { closeGaps, suggestedThickness } from "../geometry/gaps.ts";
 import { coveredAreas, enclosedAreas } from "../geometry/enclosed.ts";
+import { importStl } from "../import/stl.ts";
 import { keepInRoom, snapToWall } from "../geometry/snap.ts";
 import { snapDragged } from "./editor/ops/docking.ts";
 import { SHOW_PRESENCE } from "../flags.ts";
@@ -2686,6 +2687,7 @@ export class NfEditor extends LitElement {
       addAreaRooms: (floor) => this.addAreaRooms(floor),
       closeGaps: () => this.closeFloorGaps(),
       roomsFromWalls: () => this.roomsFromWalls(),
+      importStl: (file) => this.importStlFloor(file),
       shift: () => this.shiftFloor(this.side.shiftX, this.side.shiftZ),
       turn: () => this.turnFloor(),
       rememberView: () => this.rememberFloorView(),
@@ -3587,6 +3589,37 @@ export class NfEditor extends LitElement {
       }
     });
     this.side.notice = this.t("rooms_from_walls_done", { n: areas.length });
+  }
+
+  /**
+   * The open floor from an STL model: its rooms, doors, windows and free walls are replaced (one undo step brings them back),
+   * its height follows the model; furniture, devices, notes and the outdoor areas stay.
+   */
+  private async importStlFloor(file: File | undefined): Promise<void> {
+    const floor = this.floor;
+    if (!file || !floor || !this.isAdmin) return;
+    let result: Awaited<ReturnType<typeof importStl>>;
+    try {
+      result = importStl(new Uint8Array(await file.arrayBuffer()));
+    } catch (err) {
+      const code = (err as Error).message;
+      const known: Record<string, I18nKey> = { stl_invalid: "stl_error_invalid", stl_empty: "stl_error_invalid", stl_no_walls: "stl_error_no_walls", stl_no_rooms: "stl_error_no_rooms" };
+      alert(known[code] ? this.t(known[code]) : this.t("backup_import_error", { error: code }));
+      return;
+    }
+    const { report } = result;
+    const found = this.t("stl_import_found", { rooms: report.rooms, doors: report.doors, windows: report.windows, height: formatNumber(this.hass, report.height, 2) });
+    if (floor.rooms.length + (floor.walls?.length ?? 0) > 0 && !confirm(`${found}\n\n${this.t("stl_import_confirm", { floor: floor.name })}`)) return;
+    this.change((_, f) => {
+      f.rooms = result.floor.rooms.map((r, i) => ({ ...r, name: this.t("new_room", { n: i + 1 }) }));
+      f.openings = result.floor.openings;
+      f.walls = [];
+      f.height = result.floor.height;
+    });
+    this.sel.room = null;
+    this.sel.corner = null;
+    this.fit();
+    this.side.notice = found;
   }
 
   /** The one room the free walls close off around a point: made and selected; nothing where no walls enclose the point. */

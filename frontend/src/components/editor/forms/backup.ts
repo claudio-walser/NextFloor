@@ -3,22 +3,8 @@ import { formatNumber, type I18nKey } from "../../../i18n.ts";
 import { furnitureName } from "../../../furniture-names.ts";
 import type { DiffEntry } from "../ops/plan-diff.ts";
 import type { BackupService } from "../backup.ts";
-import { actions, hint } from "../fields.ts";
+import { actions, filePicker, hint } from "../fields.ts";
 import type { EditorHost } from "../host.ts";
-
-/** A button that opens a file chooser and hands the chosen file on; the input is emptied so the same file can be chosen again. */
-const filePicker = (label: string, onFile: (file: File | undefined) => void, accept = "application/json,.json") => html`<label class="nf-btn nf-upload"
-  >${label}<input
-    type="file"
-    accept=${accept}
-    @change=${(e: Event) => {
-      const input = e.target as HTMLInputElement;
-      const file = input.files?.[0];
-      input.value = "";
-      onFile(file);
-    }}
-  />
-</label>`;
 
 const DIFF_ICON: Record<string, string> = { added: "＋", removed: "−", renamed: "✎", reshaped: "⤢", moved: "↔" };
 
