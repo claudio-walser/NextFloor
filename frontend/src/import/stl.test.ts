@@ -115,3 +115,37 @@ test("a model exported with Y up gives the same rooms", () => {
   const { report } = importStl(binaryStl(yUp));
   assert.deepEqual([report.rooms, report.doors, report.windows], [2, 1, 1]);
 });
+
+test("a stair whose upper steps reach the ceiling is no wall: the rooms and their doors stay", () => {
+  // 13 steps of 0.19 m along the inner wall in the west room, each a 120 thick slab under its tread, the last ones up to the ceiling
+  const steps: Box[] = [];
+  for (let k = 0; k < 13; k++) {
+    const top = F + (k + 1) * 190;
+    steps.push([4000, 4200 + k * 250, Math.max(F, top - 300), 4950, 4450 + k * 250, Math.min(top, C + 200)]);
+  }
+  const { report } = importStl(binaryStl([...house, ...steps]));
+  assert.deepEqual([report.rooms, report.doors, report.windows], [2, 1, 1]);
+});
+
+test("a hollow behind a corner cut off at 45° joins one room, and the cut stays one straight wall", () => {
+  // the north-east corner cut off by a 45° wall, a straight inner wall leaving a closed triangle between them
+  const corner = house.filter((b) => !(b[1] === 7700 && b[3] === 10000)).concat([
+    [0, 7700, F, 8500, 8000, C],
+    [9700, 300, F, 10000, 6500, C],
+    [8800, 7400, F, 9700, 7550, C], // the straight inner wall under the triangle
+    [9550, 6500, F, 9700, 7550, C],
+  ]);
+  // the slanted outer wall from (8500, 8000) to (10000, 6500), 300 thick, as thin slices of boxes
+  for (let k = 0; k < 30; k++) {
+    const x = 8500 + k * 50;
+    const y = 8000 - k * 50;
+    corner.push([x, y - 420, F, x + 60, y, C]);
+  }
+  const { floor, report } = importStl(binaryStl(corner));
+  assert.equal(report.rooms, 2);
+  for (const r of floor.rooms)
+    r.points.forEach((p, i) => {
+      const q = r.points[(i + 1) % r.points.length];
+      assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) >= 0.05, `no tiny edges: ${JSON.stringify(r.points)}`);
+    });
+});
