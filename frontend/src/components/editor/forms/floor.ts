@@ -4,7 +4,7 @@ import { html, nothing, type TemplateResult } from "lit";
 import { DEFAULT_PAINT_OUTSIDE, WALL_MATERIALS, type Floor } from "../../../model.ts";
 import type { I18nKey } from "../../../i18n.ts";
 import type { HassFloor } from "../../../types.ts";
-import { checkField, colorField, entityField, hint, numberField, selectField, textField } from "../fields.ts";
+import { checkField, colorField, entityField, filePicker, hint, numberField, selectField, textField } from "../fields.ts";
 import { entityOptions } from "../entities.ts";
 import { floorAreas, totalOf } from "../../../geometry/living-area.ts";
 import { formatArea } from "../../../units.ts";
@@ -24,6 +24,8 @@ export interface FloorActions {
   closeGaps(): void;
   /** Makes a room of every area the free walls close off (#125). */
   roomsFromWalls(): void;
+  /** Replaces the open floor's rooms, doors and windows with those found in an STL model. */
+  importStl(file: File | undefined): Promise<void>;
   /** Moves everything on the floor (or house) by the typed distance. */
   shift(): void;
   turn(): void;
@@ -143,7 +145,8 @@ function floorForm(host: EditorHost, state: SideState, floorActions: FloorAction
           </div>
           ${state.floorCopy ? copyChoices(host, state, floorActions, state.floorCopy) : nothing}
           <div class="nf-actions nf-wide"><button class="nf-btn" title=${t("gaps_hint")} ?disabled=${floor.rooms.length < 2} @click=${() => floorActions.closeGaps()}>${t("gaps_close")}</button>
-            <button class="nf-btn" title=${t("rooms_from_walls_hint")} ?disabled=${!floor.walls?.length} @click=${() => floorActions.roomsFromWalls()}>${t("rooms_from_walls")}</button></div>
+            <button class="nf-btn" title=${t("rooms_from_walls_hint")} ?disabled=${!floor.walls?.length} @click=${() => floorActions.roomsFromWalls()}>${t("rooms_from_walls")}</button>
+            <span title=${t("stl_import_hint")}>${filePicker(t("stl_import"), (file) => void floorActions.importStl(file), ".stl,model/stl")}</span></div>
           ${state.notice ? html`<p class="nf-sub nf-wide nf-notice">${state.notice}</p>` : nothing}`
       : nothing}
   </div>`;

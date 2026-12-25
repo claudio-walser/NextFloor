@@ -202,6 +202,8 @@ The card's kiosk section returns to the start view after idle time, dims at nigh
 
 A plan from **Sweet Home 3D** (.sh3d, version 5.3 and newer) loads directly under *Backup → Import*: levels become floors, rooms become rooms, doors and windows sit in their walls, free walls stay free. Furniture is not taken over. A **DXF** drawing (.dxf) from a CAD program loads the same way: closed polylines become rooms, lines free walls. An **IFC** model (.ifc, from Revit, ArchiCAD, Allplan …) brings its storeys as floors and its spaces as rooms; NextFloor draws the walls from the rooms.
 
+A single floor can come from a **3D model** too: *Floors → From 3D model (STL)* reads an STL file of that floor (CAD, SketchUp, Blender, OpenSCAD; millimetres, centimetres or metres, Z or Y up). NextFloor cuts the model under the ceiling, makes a room of every space the walls close off, with its outline on the wall centre lines, and finds doors (a gap from the floor up) and windows (a gap higher up) in the walls; the floor height follows the walls. It replaces the floor's rooms, doors, windows and free walls, one undo brings them back. Export only that floor, as closed solids and preferably without furniture: a wardrobe against a wall moves the wall.
+
 Under *Backup* in the editor: **Export** / **Import** for the plan, **Share as template** (without personal device data), **Back up everything** (plan, pictures, packs in one file) and **Restore a full backup**. Back up before big changes.
 
 A plan can also be written by hand, converted from another program or drawn by an AI from a picture of your floor plan: the format and a ready prompt are in [plan-format.md](plan-format.md).

@@ -88,7 +88,7 @@ NextFloor is in the **official HACS store**.
 <summary><b>Draw and plan</b></summary>
 
 - **Plan editor:** floors, rooms, curved and sloping walls, doors, windows, shaped stairs, outdoor areas with fences and gates, roofs with overhang per side. Rooms open to the floor above, turned roof sections, wall thickness per part.
-- **Import:** iPhone room scans (Apple RoomPlan), Sweet Home 3D, DXF and IFC, or a plan an AI draws from a picture of your floor plan.
+- **Import:** iPhone room scans (Apple RoomPlan), Sweet Home 3D, DXF and IFC, a single floor from an STL model, or a plan an AI draws from a picture of your floor plan.
 - **Plan check:** one list of what is missing or off, with a fix in one tap, including standby eaters and their yearly cost.
 - **Areas and paper:** living area per room, floor and house, counted like the German *Wohnflächenverordnung*; the plan at 1:100 to print or save as PDF.
 - **Versions and notes:** named states of the plan ("before the renovation"), compared with the plan now; notes pinned to a spot, with a due day.

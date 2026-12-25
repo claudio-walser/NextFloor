@@ -4,6 +4,10 @@ All notable changes to NextFloor, newest first. Every release lists what is **Ad
 
 ## [Unreleased]
 
+### Added
+
+- **Floor from a 3D model (STL)**: *Floors → From 3D model (STL)* turns an STL export of one floor (CAD, SketchUp, Blender, OpenSCAD) into rooms along the wall centre lines, with doors and windows in their walls and the floor height of the model. The floor's rooms, openings and free walls are replaced; furniture, devices and notes stay, and undo brings the old plan back.
+
 ## [0.39.7] - 2026-12-20
 
 ### Added
